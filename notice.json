@@ -1,11 +1,11 @@
 {
   "enabled": true,
-  "id": "2026-12-23-0116",
+  "id": "2026-12-23-0122",
   "title": "Cloud Music 公告",
-  "content": "感谢使用！",
+  "content": "这是一个测试公告",
   "link": "https://yx001415.github.io/cloudmusic/#overview",
   "linkText": "官方网站",
   "showOnce": true,
   "force": false,
-  "expireAt": ""
+  "expireAt": "2026-03-01T00:00:00+08:00"
 }
