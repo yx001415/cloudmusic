@@ -2,10 +2,10 @@
   "enabled": true,
   "id": "1",
   "title": "Cloud Music 公告",
-  "content": "本次更新修复了 XXX，\n新增了 YYY。\n\n感谢使用！",
+  "content": "Cloud Music正式开放使用\n\n\n感谢使用！",
   "link": "https://share.feijipan.com/s/Ishyc33E",
   "linkText": "查看详情",
   "showOnce": true,
-  "force": false,
+  "force": true,
   "expireAt": "2026-03-01T00:00:00+08:00"
 }
