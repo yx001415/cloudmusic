@@ -1,11 +1,11 @@
 {
   "enabled": true,
-  "id": "1",
+  "id": "2026-01-01",
   "title": "Cloud Music 公告",
-  "content": "Cloud Music正式开放使用\n\n\n感谢使用！",
-  "link": "https://share.feijipan.com/s/Ishyc33E",
-  "linkText": "查看详情",
+  "content": "感谢使用！",
+  "link": "https://yx001415.github.io/cloudmusic/#overview",
+  "linkText": "官方网站",
   "showOnce": true,
-  "force": true,
-  "expireAt": "2026-03-01T00:00:00+08:00"
+  "force": false,
+  "expireAt": ""
 }
