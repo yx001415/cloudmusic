@@ -4254,6 +4254,30 @@ section[id] {
     visibility 0s linear 0s;
 }
 
+/* Poster rotation fallback: interactive before WebGL is ready and when the
+   viewer is unavailable. A live viewer hides the poster and takes over. */
+.phone3d:not(.is-live),
+.tablet3d:not(.is-live) {
+  cursor: grab;
+}
+
+.phone3d.is-poster-dragging,
+.tablet3d.is-poster-dragging {
+  cursor: grabbing;
+}
+
+.phone3d:not(.is-live) .phone3d__poster,
+.tablet3d:not(.is-live) .tablet3d__poster {
+  transform: perspective(1200px) rotateX(var(--poster-pitch, 0deg)) rotateY(var(--poster-yaw, 0deg));
+  transform-origin: 50% 55%;
+  transition: transform 0.55s var(--ease-out), opacity 0.55s var(--ease-out);
+}
+
+.phone3d.is-poster-dragging .phone3d__poster,
+.tablet3d.is-poster-dragging .tablet3d__poster {
+  transition: opacity 0.55s var(--ease-out);
+}
+
 .tablet3d::after {
   content: "";
   position: absolute;
@@ -4575,7 +4599,7 @@ section[id] {
             <a class="text-link" href="#features">看看功能<svg class="icon"><use href="#icon-chevron-right"></use></svg></a>
           </div>
           <p class="hero__meta" data-enter style="--enter-delay: 0.44s">免费 · 无广告 · Android 8.0 及以上</p>
-          <p class="hero__gesture" data-enter style="--enter-delay: 0.5s" aria-hidden="true"><svg class="icon"><use href="#icon-drag"></use></svg>拖动手机，旋转查看</p>
+          <p class="hero__gesture" data-enter style="--enter-delay: 0.5s" aria-hidden="true"><svg class="icon"><use href="#icon-drag"></use></svg>左右拖动手机，旋转查看</p>
         </div>
 
         <div class="hero__stage" id="heroStage">
@@ -4631,7 +4655,7 @@ section[id] {
             <span class="line"><span class="line__inner" style="--i: 0">想听的，</span></span>
             <span class="line"><span class="line__inner" style="--i: 1">总在眼前。</span></span>
           </h2>
-          <p class="section-deck" data-reveal style="--delay: 0.08s">固定展示「我的」界面。拖动手机，还能 360° 查看 3D 外观。</p>
+          <p class="section-deck" data-reveal style="--delay: 0.08s">固定展示「我的」界面。左右拖动手机，还能 360° 查看 3D 外观。</p>
         </div>
 
         <div class="showcase__grid demo">
@@ -4670,7 +4694,7 @@ section[id] {
               </div>
             </div>
 
-            <p class="sr-only">可交互 3D 演示：拖动手机旋转；当前固定展示「我的」界面，不提供界面切换。画面来自 Cloud Music 应用截图，界面仅作展示，实际内容以应用为准。</p>
+            <p class="sr-only">可交互 3D 演示：左右拖动手机旋转；当前固定展示「我的」界面，不提供界面切换。画面来自 Cloud Music 应用截图，界面仅作展示，实际内容以应用为准。</p>
           </div>
         </div>
       </div>
@@ -4700,7 +4724,7 @@ section[id] {
             </div>
           </div>
 
-          <p class="tablet__caption"><span class="tablet__ratio">我的界面</span><span class="tablet__caption-sep" aria-hidden="true">·</span><span>3:2 横屏示例</span><span class="tablet__caption-sep" aria-hidden="true">·</span><span>拖动旋转，双击复位</span></p>
+          <p class="tablet__caption"><span class="tablet__ratio">我的界面</span><span class="tablet__caption-sep" aria-hidden="true">·</span><span>3:2 横屏示例</span><span class="tablet__caption-sep" aria-hidden="true">·</span><span>左右拖动旋转，双击复位</span></p>
           <p class="sr-only">可交互 3D 平板演示，固定展示「我的」界面，不可切换；当前为 3:2 横屏示例，画面来自 Cloud Music 平板模式截图，底部播放条的歌曲信息已做遮蔽处理。</p>
         </div>
 
@@ -5281,6 +5305,118 @@ License: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)
         });
       });
     };
+
+    /* ---------- Poster rotation fallback ----------
+       The flat preview is visible before the WebGL viewer is ready and also
+       when the browser cannot create a usable WebGL context. Let it respond
+       to drags in both cases so the models never look frozen. */
+
+    const POSTER_YAW_LIMIT = 1.0;
+    const POSTER_PITCH_LIMIT = 0.36;
+    const posterStages = Array.from(document.querySelectorAll('.phone3d, .tablet3d'));
+
+    posterStages.forEach((stage) => {
+      let yaw = 0;
+      let pitch = 0;
+      let dragging = false;
+      let pointerId = null;
+      let pointerType = 'mouse';
+      let startX = 0;
+      let startY = 0;
+      let startYaw = 0;
+      let startPitch = 0;
+      let returnFrame = 0;
+
+      const paintPoster = () => {
+        stage.style.setProperty('--poster-yaw', yaw + 'rad');
+        stage.style.setProperty('--poster-pitch', pitch + 'rad');
+      };
+
+      const cancelPosterReturn = () => {
+        if (returnFrame) window.cancelAnimationFrame(returnFrame);
+        returnFrame = 0;
+      };
+
+      stage.addEventListener('pointerdown', (event) => {
+        if (stage.classList.contains('is-live') || dragging) return;
+        if (event.target.closest && event.target.closest('button, [data-phone-controls]')) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (event.isPrimary === false) return;
+
+        cancelPosterReturn();
+        dragging = true;
+        pointerId = event.pointerId;
+        pointerType = event.pointerType;
+        startX = event.clientX;
+        startY = event.clientY;
+        startYaw = yaw;
+        startPitch = pitch;
+        stage.classList.add('is-poster-dragging');
+
+        try {
+          stage.setPointerCapture(event.pointerId);
+        } catch (error) {
+          // Pointer capture is optional.
+        }
+      });
+
+      stage.addEventListener(
+        'pointermove',
+        (event) => {
+          if (!dragging || event.pointerId !== pointerId) return;
+          if (stage.classList.contains('is-live')) return;
+
+          const dx = event.clientX - startX;
+          const dy = pointerType === 'touch' ? 0 : event.clientY - startY;
+          yaw = clamp(startYaw + dx * 0.0064, -POSTER_YAW_LIMIT, POSTER_YAW_LIMIT);
+          pitch = clamp(
+            startPitch + dy * 0.0042,
+            -POSTER_PITCH_LIMIT,
+            POSTER_PITCH_LIMIT
+          );
+          paintPoster();
+        },
+        { passive: true }
+      );
+
+      const finishPosterDrag = (event) => {
+        if (!dragging || event.pointerId !== pointerId) return;
+
+        dragging = false;
+        pointerId = null;
+        stage.classList.remove('is-poster-dragging');
+
+        try {
+          if (stage.hasPointerCapture(event.pointerId)) {
+            stage.releasePointerCapture(event.pointerId);
+          }
+        } catch (error) {
+          // Already released.
+        }
+
+        if (stage.dataset.phone3d === 'hero') {
+          returnFrame = window.requestAnimationFrame(() => {
+            returnFrame = 0;
+            if (stage.classList.contains('is-live')) return;
+            yaw = 0;
+            pitch = 0;
+            paintPoster();
+          });
+        }
+      };
+
+      stage.addEventListener('pointerup', finishPosterDrag);
+      stage.addEventListener('pointercancel', finishPosterDrag);
+      stage.addEventListener('dblclick', (event) => {
+        if (stage.classList.contains('is-live')) return;
+        if (event.target.closest && event.target.closest('button, [data-phone-controls]')) return;
+
+        cancelPosterReturn();
+        yaw = 0;
+        pitch = 0;
+        paintPoster();
+      });
+    });
 
     /* ---------- Scroll reveals & headline masks ---------- */
 
