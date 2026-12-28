@@ -1,5 +1,5 @@
 {
-  "version": "7.0.0",
-  "note": "我们进行了以下修改：\n因三方不稳定性只保留网易云音源\n优化了胶囊岛动画",
+  "version": "8.0.0",
+  "note": "我们进行了以下修改：\n重构了胶囊岛\n重构了全局ui\n全局ui图标增加动效\n增加了顶部渐进模糊",
   "url": "https://share.feijipan.com/s/wFhyqnT7"
 }
