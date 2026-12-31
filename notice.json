@@ -1,8 +1,8 @@
 {
   "enabled": true,
-  "id": "2026-12-31-0921",
+  "id": "2026-12-31-2209",
   "title": "Cloud Music 公告",
-  "content": "Hello！\n我们的Cloud Music项目正式开放测试\n如遇Bug等请在关于页邮箱中进行反馈\n我们为三方网易云客户端存在不稳定性\n播放可能会卡顿请见谅\n\n",
+  "content": "Hello！\n我们发现在v9版本登录二维码无法正常显示我们紧急修复了这个问题\n请前往更新\n\n",
   "link": "https://gicp.fun/s/hxjwoz",
   "linkText": "官方网站",
   "showOnce": true,
